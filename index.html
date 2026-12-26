@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102a43"><meta name="description" content="DAFTRI - تسيير بسيط للمقاهي والمحلات الصغيرة">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png">
+<title>DAFTRI | دفتري</title>
+<style>
+:root{--navy:#102a43;--teal:#0f9d8a;--bg:#f3f6f8;--card:#fff;--muted:#627d98;--line:#d9e2ec}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#243b53;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:var(--navy);color:white;padding:18px 16px 22px;border-radius:0 0 22px 22px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{font-size:23px;font-weight:800;letter-spacing:1px}.brand small{display:block;font-size:12px;font-weight:400;opacity:.8;letter-spacing:0}
+main{max-width:850px;margin:auto;padding:14px}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:-4px}
+.card,.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 3px 12px #102a4310}
+.stat b{display:block;font-size:22px;color:var(--navy);margin-top:6px}.stat span,.muted{color:var(--muted);font-size:12px}
+nav{display:flex;gap:8px;overflow:auto;padding:14px 0 10px}nav button{white-space:nowrap;border:1px solid var(--line);background:white;color:var(--navy);padding:10px 13px;border-radius:999px;font-weight:700}
+nav button.active,.primary{background:var(--teal);color:white;border-color:var(--teal)}
+.panel{margin:8px 0 14px}h2{font-size:18px;margin:0 0 12px;color:var(--navy)}
+.row{display:flex;gap:8px;flex-wrap:wrap}input,select{min-width:0;flex:1;padding:12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff}
+button{cursor:pointer;font:inherit}.action{padding:11px 14px;border:0;border-radius:10px;background:var(--navy);color:#fff;font-weight:700}
+.list{margin-top:12px}.item{display:flex;justify-content:space-between;gap:8px;padding:11px 0;border-bottom:1px solid var(--line);align-items:center}.item:last-child{border:0}
+.danger{background:#fff0f0;color:#b42318;border:0;border-radius:8px;padding:7px 10px}
+.hidden{display:none}.hint{background:#e6fffa;padding:10px;border-radius:10px;color:#155e56;font-size:13px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
+@media(min-width:600px){.stats{grid-template-columns:repeat(4,1fr)}}
+</style></head>
+<body>
+<header><div class="top"><div class="brand">DAFTRI <small>دفتر تسيير المحل ديالك</small></div><button id="install" class="action hidden">تثبيت التطبيق</button></div><p style="margin:14px 0 0;opacity:.85;font-size:13px">نظّم المبيعات والمخزون والمصاريف ديالك ببساطة.</p></header>
+<main>
+<section class="stats">
+<div class="card stat"><span>مجموع المبيعات</span><b id="salesTotal">0.00 DH</b></div>
+<div class="card stat"><span>المصاريف</span><b id="expenseTotal">0.00 DH</b></div>
+<div class="card stat"><span>الديون المسجلة</span><b id="debtTotal">0.00 DH</b></div>
+<div class="card stat"><span>عدد المنتجات</span><b id="productCount">0</b></div>
+</section>
+<nav id="tabs"><button class="active" data-tab="sales">المبيعات</button><button data-tab="products">المخزون</button><button data-tab="expenses">المصاريف</button><button data-tab="debts">الديون</button><button data-tab="backup">النسخ الاحتياطي</button></nav>
+<section id="sales" class="panel"><h2>تسجيل عملية بيع</h2><div class="row"><input id="saleName" placeholder="اسم المنتج"><input id="saleAmount" type="number" min="0" step=".01" placeholder="المبلغ بالدرهم"></div><div class="row" style="margin-top:8px"><button class="action primary" onclick="addRecord('sales','saleName','saleAmount')">حفظ البيع</button></div><div id="salesList" class="list"></div></section>
+<section id="products" class="panel hidden"><h2>إضافة منتج للمخزون</h2><div class="row"><input id="productName" placeholder="اسم المنتج"><input id="productQty" type="number" min="0" placeholder="الكمية"></div><div class="row" style="margin-top:8px"><button class="action primary" onclick="addProduct()">إضافة المنتج</button></div><div id="productsList" class="list"></div></section>
+<section id="expenses" class="panel hidden"><h2>تسجيل مصروف</h2><div class="row"><input id="expenseName" placeholder="سبب المصروف"><input id="expenseAmount" type="number" min="0" step=".01" placeholder="المبلغ بالدرهم"></div><div class="row" style="margin-top:8px"><button class="action primary" onclick="addRecord('expenses','expenseName','expenseAmount')">حفظ المصروف</button></div><div id="expensesList" class="list"></div></section>
+<section id="debts" class="panel hidden"><h2>تسجيل دين</h2><div class="row"><input id="debtName" placeholder="اسم الزبون"><input id="debtAmount" type="number" min="0" step=".01" placeholder="المبلغ بالدرهم"></div><div class="row" style="margin-top:8px"><button class="action primary" onclick="addRecord('debts','debtName','debtAmount')">حفظ الدين</button></div><div id="debtsList" class="list"></div></section>
+<section id="backup" class="panel hidden"><h2>النسخ الاحتياطي</h2><p class="muted">حمّل نسخة من بياناتك أو استرجع نسخة سابقة على نفس الجهاز.</p><div class="row"><button class="action" onclick="backup()">تحميل نسخة JSON</button><input type="file" id="restoreFile" accept=".json,application/json"></div><p class="hint">البيانات محفوظة محلياً في هذا المتصفح. النسخ الاحتياطي مهم لحمايتها.</p></section>
+<footer>DAFTRI v1.2 · نسخة تجريبية · لا تعوّض المحاسبة القانونية</footer>
+</main>
+<script>
+const keys=['sales','products','expenses','debts'];let db=Object.fromEntries(keys.map(k=>[k,JSON.parse(localStorage.getItem('daftri_'+k)||'[]')]));
+function save(){keys.forEach(k=>localStorage.setItem('daftri_'+k,JSON.stringify(db[k])));render()}
+function money(n){return Number(n||0).toLocaleString('fr-MA',{minimumFractionDigits:2,maximumFractionDigits:2})+' DH'}
+function addRecord(type,nameId,amountId){let name=document.getElementById(nameId).value.trim(),amount=Number(document.getElementById(amountId).value);if(!name||!Number.isFinite(amount)||amount<=0){alert('دخل الاسم والمبلغ الصحيح.');return}db[type].unshift({id:Date.now(),name,amount,date:new Date().toLocaleString('fr-MA')});document.getElementById(nameId).value='';document.getElementById(amountId).value='';save()}
+function addProduct(){let name=productName.value.trim(),qty=Number(productQty.value);if(!name||!Number.isInteger(qty)||qty<0){alert('دخل اسم المنتج والكمية الصحيحة.');return}db.products.unshift({id:Date.now(),name,qty});productName.value='';productQty.value='';save()}
+function del(type,id){if(confirm('واش متأكد من الحذف؟')){db[type]=db[type].filter(x=>x.id!==id);save()}}
+function render(){for(let t of ['sales','expenses','debts']){let total=db[t].reduce((s,x)=>s+Number(x.amount),0);document.getElementById(t==='sales'?'salesTotal':t==='expenses'?'expenseTotal':'debtTotal').textContent=money(total);document.getElementById(t+'List').innerHTML=db[t].map(x=>`<div class="item"><div><b>${esc(x.name)}</b><div class="muted">${esc(x.date||'')}</div></div><div><b>${money(x.amount)}</b> <button class="danger" onclick="del('${t}',${x.id})">حذف</button></div></div>`).join('')||'<p class="muted">ما كاين حتى سجل دابا.</p>'}
+productCount.textContent=db.products.length;productsList.innerHTML=db.products.map(x=>`<div class="item"><b>${esc(x.name)}</b><span>الكمية: ${x.qty} <button class="danger" onclick="del('products',${x.id})">حذف</button></span></div>`).join('')||'<p class="muted">المخزون فارغ.</p>'}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('main>section.panel').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.tab))});
+function backup(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='daftri-backup.json';a.click();URL.revokeObjectURL(a.href)}
+restoreFile.onchange=async e=>{try{let obj=JSON.parse(await e.target.files[0].text());keys.forEach(k=>{if(Array.isArray(obj[k]))db[k]=obj[k]});save();alert('تم استرجاع البيانات.')}catch{alert('ملف النسخة غير صالح.')}e.target.value=''}
+let deferred;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;install.classList.remove('hidden')});install.onclick=async()=>{if(deferred){deferred.prompt();await deferred.userChoice;deferred=null;install.classList.add('hidden')}}
+if('serviceWorker'in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+render();
+</script></body></html>
